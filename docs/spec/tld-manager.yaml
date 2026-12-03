@@ -42,18 +42,12 @@ info:
   x-audience: external-public
   x-api-id: 0199ee7f-c97c-7318-a5ff-6a4462fbb2a5
 servers:
-  - description: Locally running service for TLD Manager API Server
-    url: 'http://localhost:8089/v1'
-  - description: QA Environment for TLD Manager API Server
-    url: 'https://rzms3-tldmanager-dev.icann.org/v1'
-  - description: UAT Environment for TLD Manager API Server
-    url: 'https://rzms3-tldmanager-vm-dev.icann.org/v1'
   - description: RZM OTE API Server
     url: 'https://rzm-ote.iana.org/v1'
   - description: RZM Production API Server
     url: 'https://rzm.iana.org/v1'
 security:
-  - bearerAuth: []
+  - bearerAuth: [ ]
 tags:
   - description: Change Request
     name: change-request

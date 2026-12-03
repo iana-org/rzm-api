@@ -1,0 +1,8 @@
+# Redocly CLI configuration, picked up by build-docs when run from this folder.
+openapi:
+  # Download buttons at the top of the docs. URLs are relative to docs/redoc.html.
+  downloadUrls:
+    - title: Download JSON
+      url: spec/tld-manager.json
+    - title: Download YAML
+      url: spec/tld-manager.yaml

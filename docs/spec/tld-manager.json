@@ -14,18 +14,6 @@
   },
   "servers": [
     {
-      "description": "Locally running service for TLD Manager API Server",
-      "url": "http://localhost:8089/v1"
-    },
-    {
-      "description": "QA Environment for TLD Manager API Server",
-      "url": "https://rzms3-tldmanager-dev.icann.org/v1"
-    },
-    {
-      "description": "UAT Environment for TLD Manager API Server",
-      "url": "https://rzms3-tldmanager-vm-dev.icann.org/v1"
-    },
-    {
       "description": "RZM OTE API Server",
       "url": "https://rzm-ote.iana.org/v1"
     },
