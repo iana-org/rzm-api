@@ -1,0 +1,1532 @@
+openapi: 3.1.0
+info:
+  contact:
+    email: root-mgmt@iana.org
+    name: IANA
+    url: 'https://www.iana.org/help/rzm-api'
+  description: >
+    ## Overview
+
+    The Root Zone Management System (RZMS) provides a REST API for top-level
+    domain (TLD) Managers and authorized users to perform routine maintenance
+    operations. 
+
+    This is especially useful for executing bulk root zone change requests.
+
+
+    **Each action will require a bearer token for authentication. These tokens
+    are generated and managed from your RZMS account, 
+
+    by navigating to Settings > Password and Authentication.** 
+
+
+    Supported actions in the API are:
+
+    - Retrieving a domain
+
+    - Creating change requests
+
+    - Querying change requests and their status
+
+    - Approving and rejecting change requests
+
+    - Withdrawing change requests
+
+
+    Root zone delegation requests are not supported at this time.
+
+
+    The API accepts JSON requests and returns JSON responses.
+  title: RZMS - TLD Manager API
+  version: 3.1.0
+  x-audience: external-public
+  x-api-id: 0199ee7f-c97c-7318-a5ff-6a4462fbb2a5
+servers:
+  - description: RZM OTE API Server
+    url: 'https://rzm-ote.iana.org/v1'
+  - description: RZM Production API Server
+    url: 'https://rzm.iana.org/v1'
+security:
+  - bearerAuth: [ ]
+tags:
+  - description: Change Request
+    name: change-request
+  - description: Top Level Domain
+    name: domain
+paths:
+  /domains:
+    get:
+      description: Retrieve a list of top level domains
+      operationId: getDomains
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainsResponse'
+          description: List of domains
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: get domains
+      tags:
+        - domain
+  '/domains/{domain}':
+    get:
+      description: Retrieve a top level domain
+      operationId: getDomain
+      parameters:
+        - $ref: '#/components/parameters/domainName'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getDomain_200_response'
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: get domain
+      tags:
+        - domain
+  '/domains/{domain}/update':
+    post:
+      description: Update domain details
+      operationId: updateDomain
+      parameters:
+        - $ref: '#/components/parameters/domainName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/updateDomain_request'
+        description: The domain update to apply.
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainChangeResponse'
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: update domain
+      tags:
+        - domain
+  '/domains/{domain}/update-dry-run':
+    post:
+      description: Simulate domain update without making actual changes
+      operationId: updateDomainDryRun
+      parameters:
+        - $ref: '#/components/parameters/domainName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/updateDomain_request'
+        description: The domain update to simulate.
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getDomain_200_response'
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: simulate domain update
+      tags:
+        - domain
+  '/requests/{requestId}':
+    get:
+      description: Retrieve a change request
+      operationId: getChangeRequest
+      parameters:
+        - $ref: '#/components/parameters/requestId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getChangeRequest_200_response'
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: Retrieve Change Request
+      tags:
+        - change-request
+  '/requests/{requestId}/withdraw':
+    post:
+      description: Withdraw a change request
+      operationId: withdrawChangeRequest
+      parameters:
+        - $ref: '#/components/parameters/requestId'
+      requestBody:
+        $ref: '#/components/requestBodies/commentBody'
+        description: The withdrawal comment.
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: Withdraw Change Request
+      tags:
+        - change-request
+  '/requests/{requestId}/approve':
+    post:
+      description: Approve a change request
+      operationId: approveChangeRequest
+      parameters:
+        - $ref: '#/components/parameters/requestId'
+      requestBody:
+        $ref: '#/components/requestBodies/commentBody'
+        description: The approval comment.
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: Approve Change Request
+      tags:
+        - change-request
+  '/requests/{requestId}/reject':
+    post:
+      description: Reject a change request
+      operationId: rejectChangeRequest
+      parameters:
+        - $ref: '#/components/parameters/requestId'
+      requestBody:
+        $ref: '#/components/requestBodies/commentBody'
+        description: The rejection comment.
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: Reject Change Request
+      tags:
+        - change-request
+  /requests:
+    get:
+      description: List all change requests
+      operationId: getChanges
+      parameters:
+        - description: Change Request Status
+          explode: true
+          in: query
+          name: status
+          required: true
+          schema:
+            description: The status of a change request.
+            enum:
+              - OPEN
+              - ACTIONABLE
+              - CLOSED
+              - ALL
+            type: string
+          style: form
+        - description: Change Request Fields
+          explode: true
+          in: query
+          name: fields
+          required: false
+          schema:
+            items:
+              description: The fields that can be changed in a change request.
+              enum:
+                - DOMAIN
+                - STATE
+                - CHANGES
+                - CLIENT_REQUEST_ID
+              type: string
+            type: array
+            default: null
+          style: form
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeRequestsResponse'
+          description: OK
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        default:
+          $ref: '#/components/responses/Default'
+      summary: List Change Requests
+      tags:
+        - change-request
+components:
+  parameters:
+    domainName:
+      description: Top level domain name
+      explode: false
+      in: path
+      name: domain
+      required: true
+      schema:
+        description: The domain name.
+        maxLength: 63
+        type: string
+      style: simple
+    requestId:
+      description: Change Request Id
+      explode: false
+      in: path
+      name: requestId
+      required: true
+      schema:
+        description: >
+          A Change Request identifier. Example: RAA1234567
+
+          1.  R - the first character identifies the product, service or
+          component. "R" represents RZMS.
+
+          2.  A - the second character, along with the third character, is a
+          date encoding. The character represents the year that the ticket is
+          lodged. The value "A" represents 2020, "B" 2021, and so on.
+
+          3.  A - the third character is the other half of the date encoding. It
+          represents the bi-weekly counter within a given year. "A" represents
+          the first two weeks of the year; "B" represents the third and fourth
+          week of the year, "C" represents the fifth and sixth week, and so on.
+
+          4.  1234567 - the remaining 7 characters make up the unique
+          identifier. Allowed values are numeric digits, 0-9, and alphabet
+          characters A-Z but excluding "I", "O" and "S" to avoid confusion with
+          "0", "1", and "5" using different fonts.
+        example: RAA1234567
+        maxLength: 10
+        minLength: 10
+        pattern: '^R[A-Z]{2}[0-9A-HJ-NP-RT-Z]{7}$'
+        title: Change Request Identifier
+        type: string
+      style: simple
+  requestBodies:
+    commentBody:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Comment'
+      description: A comment supplied with a change request action.
+      required: true
+  responses:
+    NoContent:
+      description: 204 - No Content
+    BadRequest:
+      content:
+        application/problem+json:
+          examples:
+            BadRequest:
+              description: >-
+                Used for syntactically invalid requests (unparseable body, wrong
+                content type, etc).
+              summary: Malformed request
+              value:
+                type: 'about:blank'
+                title: Bad Request
+                status: 400
+                detail: Failed to read request body.
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: 400 - Bad Request.
+    Unauthorized:
+      content:
+        application/problem+json:
+          examples:
+            InvalidToken:
+              value:
+                type: 'about:blank'
+                title: Unauthorized
+                status: 401
+                detail: The provided token is expired or malformed.
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: 401 - Unauthorized. Missing or invalid authentication token.
+      headers:
+        WWW-Authenticate:
+          example: 'Bearer realm="api.example.com", error="invalid_token"'
+          explode: false
+          schema:
+            type: string
+          style: simple
+    Forbidden:
+      content:
+        application/problem+json:
+          examples:
+            InsufficientPermissions:
+              summary: User lacks the required scope or role
+              value:
+                type: 'https://api.example.com/probs/insufficient-permissions'
+                title: Forbidden
+                status: 403
+                detail: >-
+                  Your account does not have the role required to perform this
+                  action.
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+            AccountBlocked:
+              summary: Access blocked due to policy violation
+              value:
+                type: 'https://api.example.com/probs/account-blocked'
+                title: Account Blocked
+                status: 403
+                detail: >-
+                  Access has been restricted due to a Terms of Service
+                  violation.
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: >-
+        Forbidden - The client is authenticated but does not have permission to
+        access the resource.
+    UpgradeRequired:
+      content:
+        application/problem+json:
+          examples:
+            TokenRefreshRequired:
+              summary: Session token is inside its refresh window
+              value:
+                type: 'about:blank'
+                title: Upgrade Required
+                status: 426
+                detail: Authentication token requires refresh.
+                instance: /some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: >-
+        426 - Upgrade Required. The presented session token was inside its
+        refresh window, so the request was refused before it reached the
+        handler. No replacement credential is returned by this response; retry
+        with a token that is outside its refresh window.
+    NotFound:
+      content:
+        application/problem+json:
+          examples:
+            NotFound:
+              summary: Resource Not Found example
+              value:
+                type: 'about:blank'
+                title: Not Found
+                status: 404
+                detail: The requested resource was not found
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: 404 - Not found. The requested resource could not be found.
+    Conflict:
+      content:
+        application/problem+json:
+          examples:
+            Conflict:
+              summary: Resource already exists
+              value:
+                type: 'about:blank'
+                title: Conflict
+                status: 409
+                detail: A resource with this identifier already exists.
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: >-
+        409 - Conflict. The request could not be completed due to a conflict
+        with the current state of the target resource (e.g. a resource with the
+        same identifier already exists).
+    UnsupportedMediaType:
+      content:
+        application/problem+json:
+          examples:
+            UnsupportedMediaType:
+              summary: Unsupported media type example
+              value:
+                type: 'about:blank'
+                title: Unsupported Media Type
+                status: 415
+                detail: Content-Type 'text/plain' is not supported
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: 415 - Unsupported media type. Server accepts 'application/json'.
+    ValidationFailure:
+      content:
+        application/problem+json:
+          examples:
+            BeanValidationFailure:
+              value:
+                type: 'about:blank'
+                title: Unprocessable Content
+                status: 422
+                detail: Validation failure
+                instance: /v1/some/path
+                errors:
+                  - field: title
+                    message: must not be null
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+            DomainValidationFailure:
+              value:
+                type: 'about:blank'
+                title: 'TopLevelDomain: Validation failed'
+                status: 422
+                detail: A domain with this name already exists.
+                instance: /v1/some/path
+                errors:
+                  - field: domain
+                    message: Domain already exists in the system
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/Validation_Problem_Details'
+      description: >-
+        422 - Unprocessable Content. Returned when the request is syntactically
+        valid but semantically invalid: a bean validation constraint on a
+        request body property or query/path parameter (e.g. missing required
+        field, value out of range), or a domain business rule violation (e.g.
+        duplicate title). The 'errors' array is always present.
+    TooManyRequests:
+      content:
+        application/problem+json:
+          examples:
+            RateLimitExceeded:
+              summary: A rate limit exceeded example
+              value:
+                type: 'https://api.example.com/probs/rate-limit-exceeded'
+                title: Rate limit exceeded
+                status: 429
+                detail: You have sent too many requests in a given amount of time.
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: >-
+        429 - Too many requests. The client has sent too many requests in a
+        given amount of time.
+      headers:
+        Retry-After:
+          description: The number of seconds to wait before making another request.
+          explode: false
+          schema:
+            type: integer
+          style: simple
+    InternalServerError:
+      content:
+        application/problem+json:
+          examples:
+            InternalServerError:
+              summary: Internal server error example
+              value:
+                type: 'about:blank'
+                title: Internal Server Error
+                status: 500
+                detail: An error has occurred.
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: >-
+        500 - Internal server error. An unexpected error has occurred on the
+        server.
+    Default:
+      content:
+        application/problem+json:
+          examples:
+            InternalServerError:
+              summary: Internal server error example
+              value:
+                type: 'about:blank'
+                title: Internal Server Error
+                status: 500
+                detail: An error has occurred.
+                instance: /v1/some/path
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+                spanId: 00f067aa0ba902b7
+          schema:
+            $ref: '#/components/schemas/RFC_9457_Problem_Details'
+      description: Default Server Response
+  schemas:
+    DomainsResponse:
+      description: A list of domains.
+      example:
+        domains:
+          - domains
+          - domains
+      properties:
+        domains:
+          description: The domain names.
+          items:
+            description: An ASCII-compatible (A-label) domain name.
+            maxLength: 63
+            type: string
+          type: array
+          default: null
+      required:
+        - domains
+      title: DomainsResponse
+    ChangeRequestsResponse:
+      description: A list of change requests.
+      example:
+        requests:
+          - id: id
+            domain: domain
+            status: status
+            clientRequestId: clientRequestId
+            changes:
+              - field: field
+                description:
+                  - description
+                  - description
+              - field: field
+                description:
+                  - description
+                  - description
+          - id: id
+            domain: domain
+            status: status
+            clientRequestId: clientRequestId
+            changes:
+              - field: field
+                description:
+                  - description
+                  - description
+              - field: field
+                description:
+                  - description
+                  - description
+      properties:
+        requests:
+          description: The change requests.
+          items:
+            $ref: '#/components/schemas/getChangeRequest_200_response'
+          type: array
+          default: null
+      required:
+        - requests
+      title: ChangeRequestsResponse
+    Comment:
+      description: A comment.
+      example:
+        comment: comment
+      properties:
+        comment:
+          description: The comment text.
+          type: string
+      title: Comment
+    DomainChangeResponse:
+      description: A list of domain change requests.
+      example:
+        changeRequests:
+          - id: id
+            domain: domain
+            status: status
+            clientRequestId: clientRequestId
+            changes:
+              - field: field
+                description:
+                  - description
+                  - description
+              - field: field
+                description:
+                  - description
+                  - description
+          - id: id
+            domain: domain
+            status: status
+            clientRequestId: clientRequestId
+            changes:
+              - field: field
+                description:
+                  - description
+                  - description
+              - field: field
+                description:
+                  - description
+                  - description
+      properties:
+        changeRequests:
+          description: The change requests.
+          items:
+            $ref: '#/components/schemas/getChangeRequest_200_response'
+          type: array
+          default: null
+      title: DomainChangeResponse
+    Error:
+      description: An error response.
+      properties:
+        message:
+          description: The error message.
+          type: string
+      title: Error
+    ChangeRequestChanges:
+      description: A single field change in a change request.
+      example:
+        field: field
+        description:
+          - description
+          - description
+      properties:
+        field:
+          description: The name of the changed field.
+          type: string
+        description:
+          description: The change description lines.
+          items:
+            type: string
+          type: array
+          default: null
+      title: ChangeRequestChanges
+    getDomain_200_response_organization_address:
+      description: The mailing address of the organization.
+      example:
+        streetAddress: streetAddress
+        city: city
+        state: state
+        postalCode: postalCode
+        countryCode: countryCode
+        country: country
+      properties:
+        streetAddress:
+          description: The street address.
+          type: string
+        city:
+          description: The city or locality.
+          type: string
+        state:
+          description: 'The state, province, or region.'
+          type: string
+        postalCode:
+          description: The postal code.
+          type: string
+        countryCode:
+          description: The ISO 3166-1 alpha-2 country code.
+          maxLength: 2
+          type: string
+        country:
+          description: The country name.
+          readOnly: true
+          type: string
+    getDomain_200_response_organization:
+      description: The organization that owns the domain.
+      example:
+        organizationName: organizationName
+        address:
+          streetAddress: streetAddress
+          city: city
+          state: state
+          postalCode: postalCode
+          countryCode: countryCode
+          country: country
+      properties:
+        organizationName:
+          description: The name of the organization.
+          type: string
+        address:
+          $ref: '#/components/schemas/getDomain_200_response_organization_address'
+    getDomain_200_response_administrativeContact_address:
+      description: The mailing address of the contact.
+      example:
+        streetAddress: streetAddress
+        city: city
+        state: state
+        postalCode: postalCode
+        countryCode: countryCode
+        country: country
+      properties:
+        streetAddress:
+          description: The street address.
+          type: string
+        city:
+          description: The city or locality.
+          type: string
+        state:
+          description: 'The state, province, or region.'
+          type: string
+        postalCode:
+          description: The postal code.
+          type: string
+        countryCode:
+          description: The ISO 3166-1 alpha-2 country code.
+          maxLength: 2
+          type: string
+        country:
+          description: The country name.
+          readOnly: true
+          type: string
+    getDomain_200_response_administrativeContact:
+      description: The administrative contact for the domain.
+      example:
+        name: name
+        organizationName: organizationName
+        address:
+          streetAddress: streetAddress
+          city: city
+          state: state
+          postalCode: postalCode
+          countryCode: countryCode
+          country: country
+        email: email
+        phone: phone
+        fax: fax
+      properties:
+        name:
+          description: The name of the contact.
+          type: string
+        organizationName:
+          description: The name of the organization.
+          type: string
+        address:
+          $ref: >-
+            #/components/schemas/getDomain_200_response_administrativeContact_address
+        email:
+          description: The email address of the contact.
+          format: email
+          type: string
+        phone:
+          description: The phone number of the contact.
+          type: string
+        fax:
+          description: The fax number of the contact.
+          type: string
+    getDomain_200_response_technicalContact:
+      description: The technical contact for the domain.
+      example:
+        name: name
+        organizationName: organizationName
+        address:
+          streetAddress: streetAddress
+          city: city
+          state: state
+          postalCode: postalCode
+          countryCode: countryCode
+          country: country
+        email: email
+        phone: phone
+        fax: fax
+      properties:
+        name:
+          description: The name of the contact.
+          type: string
+        organizationName:
+          description: The name of the organization.
+          type: string
+        address:
+          $ref: >-
+            #/components/schemas/getDomain_200_response_administrativeContact_address
+        email:
+          description: The email address of the contact.
+          format: email
+          type: string
+        phone:
+          description: The phone number of the contact.
+          type: string
+        fax:
+          description: The fax number of the contact.
+          type: string
+    getDomain_200_response_nameServers_inner:
+      description: A name server for a domain.
+      example:
+        hostname: hostname
+        ipAddresses:
+          - ipAddresses
+          - ipAddresses
+      properties:
+        hostname:
+          description: The hostname of the name server.
+          type: string
+        ipAddresses:
+          description: The IP addresses served by the name server.
+          items:
+            format: ip-address
+            type: string
+          type: array
+          default: null
+    Trust_Anchor:
+      description: >
+        A trust anchor is a cryptographic entity that is inherently and
+        implicitly trusted, 
+
+        acting as the foundation for verifying the authenticity and integrity of
+        other entities within a system.
+
+        It is the starting point for a "chain of trust" and is not verified by
+        any higher authority.
+      example:
+        algorithm: DSA
+        keyTag: 5248
+        digestType: SHA1
+        digest: digest
+      properties:
+        algorithm:
+          description: The DNSSEC algorithm of the trust anchor key.
+          enum:
+            - DSA
+            - RSASHA1
+            - DSA_NSEC3_SHA1
+            - RSASHA1_NSEC3_SHA1
+            - RSASHA256
+            - RSASHA512
+            - ECC_GOST
+            - ECDSAP256_SHA256
+            - ECDSAP384_SHA384
+            - ED25519
+            - ED448
+          type: string
+        keyTag:
+          description: The DNSSEC key tag of the trust anchor.
+          format: uint16
+          maximum: 65535
+          minimum: 0
+          type: integer
+        digestType:
+          description: The hash algorithm used to create the trust anchor digest.
+          enum:
+            - SHA1
+            - SHA256
+            - GOSTR341194
+            - SHA384
+          type: string
+        digest:
+          description: The digest of the trust anchor's public key.
+          type: string
+      title: Trust Anchor
+    getDomain_200_response_authorizationPolicy_thresholds_inner_threshold:
+      description: The threshold configuration.
+      example:
+        type: ALL
+        limit: 6
+      properties:
+        type:
+          description: The kind of threshold.
+          enum:
+            - ALL
+            - MAJORITY
+            - LIMIT
+          type: string
+        limit:
+          description: The limit value when the threshold type is LIMIT.
+          format: int32
+          type: integer
+    getDomain_200_response_authorizationPolicy_thresholds_inner:
+      description: An approval threshold for a request type.
+      example:
+        requestType: AUTH_POLICY
+        threshold:
+          type: ALL
+          limit: 6
+      properties:
+        requestType:
+          description: The change request type the threshold applies to.
+          enum:
+            - AUTH_POLICY
+            - CONTACTS_OTHER
+            - KSK_ROLLOVER
+            - TECHNICAL
+            - TRANSFER_REVOCATION
+          type: string
+        threshold:
+          $ref: >-
+            #/components/schemas/getDomain_200_response_authorizationPolicy_thresholds_inner_threshold
+    getDomain_200_response_authorizationPolicy_users_inner:
+      description: A user referenced by a domain's authorization policy.
+      example:
+        firstName: firstName
+        lastName: lastName
+        email: email
+        permissions:
+          - AUTH_POLICY
+          - AUTH_POLICY
+      properties:
+        firstName:
+          description: The first name of the policy user.
+          type: string
+        lastName:
+          description: The last name of the policy user.
+          type: string
+        email:
+          description: The email address of the policy user.
+          format: email
+          type: string
+        permissions:
+          description: >-
+            The request types this user is authorized for. Presence of a request
+            type grants the user authority over that type of change.
+          items:
+            description: The type of change request.
+            enum:
+              - AUTH_POLICY
+              - CONTACTS_OTHER
+              - KSK_ROLLOVER
+              - TECHNICAL
+              - TRANSFER_REVOCATION
+            type: string
+          type: array
+          default: null
+    getDomain_200_response_authorizationPolicy:
+      description: The authorization policy for the domain.
+      example:
+        thresholds:
+          - requestType: AUTH_POLICY
+            threshold:
+              type: ALL
+              limit: 6
+          - requestType: AUTH_POLICY
+            threshold:
+              type: ALL
+              limit: 6
+        users:
+          - firstName: firstName
+            lastName: lastName
+            email: email
+            permissions:
+              - AUTH_POLICY
+              - AUTH_POLICY
+          - firstName: firstName
+            lastName: lastName
+            email: email
+            permissions:
+              - AUTH_POLICY
+              - AUTH_POLICY
+      properties:
+        thresholds:
+          description: The approval thresholds per request type.
+          items:
+            $ref: >-
+              #/components/schemas/getDomain_200_response_authorizationPolicy_thresholds_inner
+          type: array
+          default: null
+        users:
+          description: The users referenced by the policy.
+          items:
+            $ref: >-
+              #/components/schemas/getDomain_200_response_authorizationPolicy_users_inner
+          type: array
+          default: null
+    getDomain_200_response:
+      description: A domain managed by the registry.
+      example:
+        name: name
+        organization:
+          organizationName: organizationName
+          address:
+            streetAddress: streetAddress
+            city: city
+            state: state
+            postalCode: postalCode
+            countryCode: countryCode
+            country: country
+        administrativeContact:
+          name: name
+          organizationName: organizationName
+          address:
+            streetAddress: streetAddress
+            city: city
+            state: state
+            postalCode: postalCode
+            countryCode: countryCode
+            country: country
+          email: email
+          phone: phone
+          fax: fax
+        technicalContact:
+          name: name
+          organizationName: organizationName
+          address:
+            streetAddress: streetAddress
+            city: city
+            state: state
+            postalCode: postalCode
+            countryCode: countryCode
+            country: country
+          email: email
+          phone: phone
+          fax: fax
+        nameServers:
+          - hostname: hostname
+            ipAddresses:
+              - ipAddresses
+              - ipAddresses
+          - hostname: hostname
+            ipAddresses:
+              - ipAddresses
+              - ipAddresses
+        trustAnchors:
+          - algorithm: DSA
+            keyTag: 5248
+            digestType: SHA1
+            digest: digest
+          - algorithm: DSA
+            keyTag: 5248
+            digestType: SHA1
+            digest: digest
+        rdapServers:
+          - rdapServers
+          - rdapServers
+        whoisServer: whoisServer
+        registryURL: registryURL
+        authorizationPolicy:
+          thresholds:
+            - requestType: AUTH_POLICY
+              threshold:
+                type: ALL
+                limit: 6
+            - requestType: AUTH_POLICY
+              threshold:
+                type: ALL
+                limit: 6
+          users:
+            - firstName: firstName
+              lastName: lastName
+              email: email
+              permissions:
+                - AUTH_POLICY
+                - AUTH_POLICY
+            - firstName: firstName
+              lastName: lastName
+              email: email
+              permissions:
+                - AUTH_POLICY
+                - AUTH_POLICY
+      properties:
+        name:
+          description: The domain the change request applies to.
+          maxLength: 63
+          type: string
+        organization:
+          $ref: '#/components/schemas/getDomain_200_response_organization'
+        administrativeContact:
+          $ref: '#/components/schemas/getDomain_200_response_administrativeContact'
+        technicalContact:
+          $ref: '#/components/schemas/getDomain_200_response_technicalContact'
+        nameServers:
+          description: The name servers for the domain.
+          items:
+            $ref: '#/components/schemas/getDomain_200_response_nameServers_inner'
+          type: array
+          default: null
+        trustAnchors:
+          description: The DNSSEC trust anchors for the domain.
+          items:
+            $ref: '#/components/schemas/Trust_Anchor'
+          type: array
+          default: null
+        rdapServers:
+          description: The RDAP servers for the domain.
+          items:
+            description: A URL.
+            type: string
+          type: array
+          default: null
+        whoisServer:
+          description: The WHOIS server hostname for the domain.
+          type: string
+        registryURL:
+          description: The registry URL change.
+          type: string
+        authorizationPolicy:
+          $ref: '#/components/schemas/getDomain_200_response_authorizationPolicy'
+    updateDomain_request_organization:
+      description: The organization change.
+      properties:
+        organizationName:
+          description: The name of the organization.
+          type: string
+        address:
+          $ref: '#/components/schemas/getDomain_200_response_organization_address'
+    updateDomain_request_administrativeContact:
+      description: The administrative contact change.
+      properties:
+        name:
+          description: The name of the contact.
+          type: string
+        organizationName:
+          description: The name of the organization.
+          type: string
+        address:
+          $ref: >-
+            #/components/schemas/getDomain_200_response_administrativeContact_address
+        email:
+          description: The email address of the contact.
+          format: email
+          type: string
+        phone:
+          description: The phone number of the contact.
+          type: string
+        fax:
+          description: The fax number of the contact.
+          type: string
+    updateDomain_request_technicalContact:
+      description: The technical contact change.
+      properties:
+        name:
+          description: The name of the contact.
+          type: string
+        organizationName:
+          description: The name of the organization.
+          type: string
+        address:
+          $ref: >-
+            #/components/schemas/getDomain_200_response_administrativeContact_address
+        email:
+          description: The email address of the contact.
+          format: email
+          type: string
+        phone:
+          description: The phone number of the contact.
+          type: string
+        fax:
+          description: The fax number of the contact.
+          type: string
+    updateDomain_request_nameServers:
+      description: The name server changes.
+      properties:
+        add:
+          description: Name servers to add.
+          items:
+            $ref: '#/components/schemas/getDomain_200_response_nameServers_inner'
+          type: array
+          default: null
+        update:
+          description: Name servers to update.
+          items:
+            $ref: '#/components/schemas/getDomain_200_response_nameServers_inner'
+          type: array
+          default: null
+        remove:
+          description: Name servers to remove.
+          items:
+            $ref: '#/components/schemas/getDomain_200_response_nameServers_inner'
+          type: array
+          default: null
+    updateDomain_request_trustAnchors:
+      description: The trust anchor changes.
+      properties:
+        add:
+          description: Trust anchors to add.
+          items:
+            $ref: '#/components/schemas/Trust_Anchor'
+          type: array
+          default: null
+        remove:
+          description: Trust anchors to remove.
+          items:
+            $ref: '#/components/schemas/Trust_Anchor'
+          type: array
+          default: null
+        replace:
+          description: Trust anchors to replace.
+          items:
+            $ref: '#/components/schemas/Trust_Anchor'
+          type: array
+          default: null
+    updateDomain_request_rdapServers:
+      description: The RDAP server changes.
+      properties:
+        add:
+          description: RDAP servers to add.
+          items:
+            description: The registry URL change.
+            type: string
+          type: array
+          default: null
+        remove:
+          description: RDAP servers to remove.
+          items:
+            description: The URL of the TLD registry website.
+            type: string
+          type: array
+          default: null
+        replace:
+          description: RDAP servers to replace.
+          items:
+            description: The URL of the TLD registry website.
+            type: string
+          type: array
+          default: null
+    updateDomain_request_authorizationPolicy_users:
+      description: The policy user changes.
+      properties:
+        add:
+          description: Policy users to add.
+          items:
+            $ref: >-
+              #/components/schemas/getDomain_200_response_authorizationPolicy_users_inner
+          type: array
+          default: null
+        update:
+          description: Policy users to update.
+          items:
+            $ref: >-
+              #/components/schemas/getDomain_200_response_authorizationPolicy_users_inner
+          type: array
+          default: null
+        remove:
+          description: Policy users to remove.
+          items:
+            $ref: >-
+              #/components/schemas/getDomain_200_response_authorizationPolicy_users_inner
+          type: array
+          default: null
+    updateDomain_request_authorizationPolicy:
+      description: The authorization policy changes.
+      properties:
+        thresholds:
+          description: The authorization thresholds to apply.
+          items:
+            $ref: >-
+              #/components/schemas/getDomain_200_response_authorizationPolicy_thresholds_inner
+          type: array
+          default: null
+        users:
+          $ref: '#/components/schemas/updateDomain_request_authorizationPolicy_users'
+    updateDomain_request:
+      description: A set of changes to apply to a domain.
+      properties:
+        clientRequestId:
+          description: The client-supplied request identifier.
+          type: string
+        organization:
+          $ref: '#/components/schemas/updateDomain_request_organization'
+        administrativeContact:
+          $ref: '#/components/schemas/updateDomain_request_administrativeContact'
+        technicalContact:
+          $ref: '#/components/schemas/updateDomain_request_technicalContact'
+        nameServers:
+          $ref: '#/components/schemas/updateDomain_request_nameServers'
+        trustAnchors:
+          $ref: '#/components/schemas/updateDomain_request_trustAnchors'
+        rdapServers:
+          $ref: '#/components/schemas/updateDomain_request_rdapServers'
+        whoisServer:
+          description: The WHOIS server change.
+          type: string
+        registryURL:
+          description: The registry URL change.
+          type: string
+        authorizationPolicy:
+          $ref: '#/components/schemas/updateDomain_request_authorizationPolicy'
+    getChangeRequest_200_response:
+      description: A change request for a domain.
+      example:
+        id: id
+        domain: domain
+        status: status
+        clientRequestId: clientRequestId
+        changes:
+          - field: field
+            description:
+              - description
+              - description
+          - field: field
+            description:
+              - description
+              - description
+      properties:
+        id:
+          description: The unique identifier of the change request.
+          type: string
+        domain:
+          description: The domain the change request applies to.
+          maxLength: 63
+          type: string
+        status:
+          description: The status of the change request.
+          type: string
+        clientRequestId:
+          description: The client-supplied request identifier.
+          type: string
+        changes:
+          description: The field changes in the request.
+          items:
+            $ref: '#/components/schemas/ChangeRequestChanges'
+          type: array
+          default: null
+    RFC_9457_Problem_Details:
+      description: >-
+        A standardized, machine-readable format for conveying error
+        information.  This schema is extensible; additional members may be
+        present to provide  more context.
+      properties:
+        type:
+          default: 'about:blank'
+          description: A URI reference that identifies the problem type.
+          example: 'https://example.com/problems/unsupported-media-type'
+          format: uri-reference
+          type: string
+        title:
+          description: 'A short, human-readable summary of the problem.'
+          example: Unsupported Media Type
+          type: string
+        status:
+          description: The HTTP status code generated by the origin server.
+          example: 415
+          format: int32
+          maximum: 599
+          minimum: 100
+          type: integer
+        detail:
+          description: A human-readable explanation specific to this occurrence.
+          example: Content-Type 'text/plain' is not supported
+          type: string
+        instance:
+          description: >-
+            A URI reference that identifies the specific occurrence of the
+            problem.
+          format: uri-reference
+          type: string
+        traceId:
+          description: >-
+            A unique 32-character hex identifier for the entire request chain. 
+            Use this ID when searching logs or contacting support to correlate
+            events across all involved services.
+          example: 4bf92f3577b34da6a3ce929d0e0e4736
+          type: string
+        spanId:
+          description: >-
+            A unique 16-character hex identifier for this specific unit of work
+            (the server-side operation).  It identifies the exact point of
+            failure within the broader trace.
+          example: 00f067aa0ba902b7
+          type: string
+      required:
+        - status
+        - title
+      title: RFC 9457 Problem Details
+    Field_Error_Detail:
+      description: >-
+        Describes a specific validation failure within a request. At most one of
+        'field' or 'parameter' will be present for a located error; both are
+        absent for global/object-level errors. Mutual exclusion is enforced by
+        the server, not by this schema.
+      properties:
+        field:
+          description: >-
+            Dot-notation path to the failing body property (e.g.
+            'address.zipCode'). Absent for parameter and global errors.
+          example: address.zipCode
+          type: string
+        parameter:
+          description: >-
+            Name of the failing query or path parameter. Absent for body-field
+            and global errors.
+          example: year
+          type: string
+        message:
+          description: Human-readable description of the validation failure.
+          example: must not be null
+          type: string
+      required:
+        - message
+      title: Field Error Detail
+    Validation_Problem_Details:
+      description: >-
+        An extension of ProblemDetails that includes a list of specific field
+        validation errors.
+      properties:
+        type:
+          default: 'about:blank'
+          description: The URI identifying the problem type.
+          example: 'https://example.com/problems/unsupported-media-type'
+          format: uri-reference
+          type: string
+        title:
+          description: The problem title.
+          example: Unsupported Media Type
+          type: string
+        status:
+          description: The HTTP status code.
+          example: 415
+          format: int32
+          maximum: 599
+          minimum: 100
+          type: integer
+        detail:
+          description: The problem detail.
+          example: Content-Type 'text/plain' is not supported
+          type: string
+        instance:
+          description: The URI identifying the problem instance.
+          format: uri-reference
+          type: string
+        traceId:
+          description: The tracing identifier.
+          example: 4bf92f3577b34da6a3ce929d0e0e4736
+          type: string
+        spanId:
+          description: The tracing span identifier.
+          example: 00f067aa0ba902b7
+          type: string
+        errors:
+          description: >-
+            List of validation errors. Each entry identifies either a failing
+            body property (field present), a failing query or path parameter
+            (parameter present), or an object-level constraint (neither field
+            nor parameter present). Only message is always present.
+          items:
+            $ref: '#/components/schemas/Field_Error_Detail'
+          minItems: 1
+          type: array
+          default: null
+      required:
+        - errors
+        - status
+        - title
+      title: Validation Problem Details
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      description: |
+        A valid JWT token is required for authentication.
+        The token must contain a "roles" claim, which should include:
+        - `tld:manager`: User with TldManager privileges
+      scheme: bearer
+      type: http

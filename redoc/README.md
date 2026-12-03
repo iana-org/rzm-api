@@ -1,14 +1,15 @@
-# Overview 
+# Overview
 
 ## Redoc tool
-Redoc is an open-source tool for generating documentation from OpenAPI (fka Swagger) definitions. Redoc is the 
+
+Redoc is an open-source tool for generating documentation from OpenAPI (fka Swagger) definitions. Redoc is the
 community version of Redocly API documentation tool.
 
-* https://github.com/Redocly/redoc 
+* https://github.com/Redocly/redoc
 * https://redocly.com/redoc
 * https://redocly.com/docs/redoc/deployment/intro
 
-##  Redocly CLI
+## Redocly CLI
 
 Redocly CLI (fka OpenAPI CLI) toolbox with rich validation and bundling features.
 
@@ -17,13 +18,12 @@ Redocly CLI (fka OpenAPI CLI) toolbox with rich validation and bundling features
 * https://redocly.com/docs/cli/
 * https://redocly.com/redocly-cli
 
-## Build documentation 
+## Build documentation
 
 - Install Redocly CLI (https://redocly.com/docs/redoc/deployment/cli/)
   ```
-  docker pull redocly/cli
-  ``` 
-  
+  podman pull docker.io/redocly/cli
+  ```
 - Clone this repo and go to redoc folder
   ```
   git clone git@github.com:iana-org/rzm-api.git
@@ -31,36 +31,35 @@ Redocly CLI (fka OpenAPI CLI) toolbox with rich validation and bundling features
   ```
 - Get the latest copy of tld-manager.json and put it in redoc folder
   ```
-  https://github.com/iana-internal/rzms/blob/master/tld-manager-api/openapi/src/main/resources/tld-manager.json
-  ``` 
+  https://github.com/iana-internal/rzms/blob/master/external-tld-manager/external-tld-manager-api/src/main/resources/openapi/openapi.yaml
+  ```
 - Validate specification file and update if needed.
   ```
-  docker run --rm -v $PWD:/spec redocly/cli lint tld-manager.json
+  cd docs/spec
+  podman run --rm -v "$PWD":/spec docker.io/redocly/cli lint tld-manager.yaml
   ```
-- Bundle all specification files into a single yaml file
+- Generate tld-manager.json from tld-manager.yaml
   ```
-  docker run --rm -v $PWD:/spec redocly/cli bundle tld-manager.json --output=tld-manager.yaml
+  cd docs/spec
+  
+  podman run --rm -v "$PWD":/spec docker.io/redocly/cli bundle tld-manager.yaml \
+  --ext json \
+  --output=tld-manager.json
+  
+  chmod 644 tld-manager.json  # the container writes it as 600
   ```
 - Update template.hbs if needed.
 - Generate HTML-file
-```
-docker run --rm \
-  -v $PWD:/spec \
-  redocly/cli build-docs \
-  tld-manager.yaml \
+  ```
+  cd redoc 
+  
+  podman run --rm \
+  -v "$PWD":/spec \
+  -v "$PWD/../docs/spec":/openapi:ro \
+  -v "$PWD/../docs":/docs \
+  docker.io/redocly/cli build-docs \
+  /openapi/tld-manager.yaml \
   --template=template.hbs \
-  --output=index.html
-```
-- Review index.html
+  --output=/docs/redoc.html
   ```
-  open index.html
-  ```
-
-## Publish documentation 
-
-- Move index.html file to ./docs
-```
-mv index.html ../docs
-```
-- Push the latest index.html to GitHub
-
+- Review redoc.html
